@@ -8,7 +8,7 @@ BASE="https://asoscan.com/api/public/v1"
 if [[ -z "${ASOSCAN_API_KEY:-}" ]]; then
   echo "ERROR: ASOSCAN_API_KEY is not set."
   echo "See reference/onboarding.md to create a key and export it:"
-  echo '  export ASOSCAN_API_KEY="asosk_live_..."'
+  echo '  export ASOSCAN_API_KEY="<your-key>"'
   exit 1
 fi
 

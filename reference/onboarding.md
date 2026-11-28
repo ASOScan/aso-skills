@@ -35,17 +35,17 @@ The skills read the key from `ASOSCAN_API_KEY`. Set it in your shell:
 
 ```bash
 # macOS / Linux (bash / zsh) — add to ~/.zshrc or ~/.bashrc to persist
-export ASOSCAN_API_KEY="asosk_live_XXXXXXXX..."
+export ASOSCAN_API_KEY="<your-key>"
 ```
 
 ```fish
 # fish
-set -Ux ASOSCAN_API_KEY "asosk_live_XXXXXXXX..."
+set -Ux ASOSCAN_API_KEY "<your-key>"
 ```
 
 ```powershell
 # Windows PowerShell (persist for your user)
-setx ASOSCAN_API_KEY "asosk_live_XXXXXXXX..."
+setx ASOSCAN_API_KEY "<your-key>"
 # then open a new terminal
 ```
 
