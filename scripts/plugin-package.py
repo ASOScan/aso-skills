@@ -37,7 +37,7 @@ ZIP_FILES = ["plugin.json", "mcp.json", "LICENSE", "README.md", "assets/logo.png
 PLUGIN = ROOT / "claude-plugin"
 # Hand-written files of the Claude plugin folder. Everything else in it comes from `sync`.
 PLUGIN_OWN = {".claude-plugin/plugin.json", ".mcp.json", "README.md"}
-PLUGIN_COPIES = {"LICENSE": "LICENSE", "assets/logo.png": "assets/logo.png"}
+PLUGIN_COPIES = {"LICENSE": "LICENSE", ".claude-plugin/icon.png": "assets/logo.png"}
 # File types the directory accepts from an organization that is not Verified (text and images).
 PLUGIN_TYPES = {".md", ".json", ".yml", ".yaml", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ""}
 TEXT_TYPES = {".md", ".json", ".yml", ".yaml", ""}

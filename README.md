@@ -198,6 +198,7 @@ Full walkthrough: [`reference/onboarding.md`](reference/onboarding.md).
 
 - The data skills use the app id from `list_my_apps` as `appId`, never an app name, and use a country the app is tracked in. On a free trial an app tracks up to 3 countries, so when a tool says a country is not tracked or the trial ended, the skills tell the user once instead of trying other countries.
 - Keyword `volume` is shown as "Popularity (0-100)", because it is a 0 to 100 score, not searches per month.
+- The Claude plugin icon is now `claude-plugin/.claude-plugin/icon.png`, the same logo saved again without metadata.
 
 ## What's new in 1.4.0
 
