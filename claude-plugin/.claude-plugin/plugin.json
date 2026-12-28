@@ -1,7 +1,7 @@
 {
   "name": "asoscan",
   "displayName": "ASOScan App Store Optimization",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "App Store Optimization for your own iOS and Android apps: keyword research, rank tracking, ASO score, competitor keywords and review replies from your ASOScan account.",
   "author": {
     "name": "ASOScan",
@@ -36,7 +36,7 @@
     "app store optimization checklist",
     "app competitor analysis"
   ],
-  "icon": "./assets/logo.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://github.com/ASOScan/aso-skills#readme",
   "supportUrl": "https://asoscan.com/resources/guides/asoscan-playbook",
   "privacyPolicyUrl": "https://asoscan.com/legal/privacy",

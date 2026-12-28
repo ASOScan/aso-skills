@@ -2,7 +2,7 @@
 name: asoscan-router
 description: The ASOScan ASO skill and companion for the complete App Store Optimization platform on the App Store and Google Play. Start here for almost any App Store Optimization (ASO) task powered by ASOScan, not only an exact phrase match, including adding or tracking an app, keyword volume or difficulty, app rank or rank tracking, keyword opportunities (including brand/community keyword matches), competitor analysis, review sentiment, review replies, listing text for another language, a metadata/listing audit, or ASO recommendations for an app. Also use when the user mentions "ASO", "app store optimization", "keyword volume", "keyword difficulty", "my app's rank", "keywords my competitor ranks for", "audit my app listing", "what should I improve", or "how do I get more downloads/installs". It checks that the ASOScan tools are connected or an API key is set, then checks the user has finished setup (an app, its tracking country, and at least one competitor), and routes to the right ASOScan skill.
 metadata:
-  version: 1.4.0
+  version: 1.4.1
 ---
 
 # ASOScan Router
@@ -34,7 +34,7 @@ Teams alerts", "connect my Play Console / App Store app" — route to **asoscan-
 
 ## Step 2: Resolve the app (check this every time, not just once)
 
-ASOScan only sees the apps in the user's own account. Call `list_my_apps` (free) and
+ASOScan only sees the apps in the user's own account. Call `list_my_apps` (free) and Use the `id` that `list_my_apps` (or `get_competitors`) returns as `appId`, never an app name or a store id. Use a country the user tracks the app in (the one they gave when adding it, or the country of its tracked keywords): a free trial tracks up to 3 countries per app, so if a tool says a country is not tracked or the trial or plan ended, tell the user once and do not try other countries.
 match the user's app by name and store; use its `id` in every later step. Almost
 every data skill needs this `id`, so do this check at the start of each new
 conversation, even if a prior session already set the user up.
@@ -122,7 +122,7 @@ If the intent is ambiguous, ask one clarifying question, then route.
 
 ## Honesty
 
-Present volume/difficulty as clean numbers (don't call them "estimated" or guess
+Show `volume` as "Popularity (0-100)" (it is a 0 to 100 score, not searches per month). Present popularity/difficulty as clean numbers (don't call them "estimated" or guess
 their source); never claim review replies or ads boost search ranking; never
 invent reviews; recommend outcomes, not mechanisms. If asked how to get more
 downloads or installs, answer with ASO levers (keywords, listing quality,

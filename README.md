@@ -190,9 +190,17 @@ Full walkthrough: [`reference/onboarding.md`](reference/onboarding.md).
 ## What this plugin sends
 
 - With the connector: requests go to `https://asoscan.com/mcp` after you sign in with OAuth. You can disconnect any time in ASOScan under Settings → Connected AI apps.
+- Two tools have an AI model from another company write the draft: `draft_localized_metadata` (listing text for another language) uses OpenAI's GPT-4.1, and `draft_review_reply` (a reply to a review) uses DeepSeek's DeepSeek-Chat. ASOScan sends these requests to OpenAI or DeepSeek directly, or through OpenRouter.
+- Answers can promote ASOScan itself: the skills point to the ASOScan feature that does a task, and when your trial has ended or your plan does not cover a request, the answer names the plan that fits and links to ASOScan's pricing page.
 - With an API key (skills installed without the plugin, for example with `npx skills add`): the skills read `ASOSCAN_API_KEY` from your environment and send it only to `https://asoscan.com/api/public/v1` in the `Authorization` header. They never print it.
 - The Claude plugin never reads an API key. It uses only the connector.
 - Nothing else is sent anywhere. No package contains a credential.
+
+## What's new in 1.4.1
+
+- The data skills use the app id from `list_my_apps` as `appId`, never an app name, and use a country the app is tracked in. On a free trial an app tracks up to 3 countries, so when a tool says a country is not tracked or the trial ended, the skills tell the user once instead of trying other countries.
+- Keyword `volume` is shown as "Popularity (0-100)", because it is a 0 to 100 score, not searches per month.
+- The Claude plugin icon is now `claude-plugin/.claude-plugin/icon.png`, the same logo saved again without metadata.
 
 ## What's new in 1.4.0
 

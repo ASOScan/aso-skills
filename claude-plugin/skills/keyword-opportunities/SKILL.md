@@ -2,7 +2,7 @@
 name: keyword-opportunities
 description: ASO skill for app store keyword opportunities, from ASOScan, the complete App Store Optimization platform for the App Store and Google Play. When the user wants the best untapped keywords for an app tracked in ASOScan (gap-scored suggestions ranked by opportunity score, each showing which competitors already rank for the term). Also use when the user mentions "what keywords should I target", "find keyword opportunities", "what am I missing", "keyword gaps vs my competitors", or "suggest keywords to add". Can also start tracking the chosen terms. For validating a specific term's volume/difficulty, see keyword-intelligence.
 metadata:
-  version: 1.4.0
+  version: 1.4.1
 ---
 
 # Keyword Opportunities
@@ -23,7 +23,7 @@ Pick the first mode that applies, then follow the steps below.
 1. **ASOScan tools are connected** (the ASOScan plugin or connector in ChatGPT or Claude, or any MCP client): use the tool named in the table. Do not ask for an API key and do not run `curl`. Tool results have the same fields as the API responses below, and a list comes back inside `items`. If a tool answers with a message instead of data (reconnect, credits used up, plan limit, "preparing"), pass that message on and stop.
 3. **Neither**: hand off to **asoscan-setup**. It explains how to connect ASOScan in ChatGPT or Claude, or how to create an API key.
 
-ASOScan only sees the apps in the user's own account and the competitors they track. Reads are free; the table below gives the cost of every call that is not (failed calls are always free). Before a call that costs more than 2 API credits, or one that uses AI, tell the user the cost and wait for a yes. Before any call that changes data, ask first.
+ASOScan only sees the apps in the user's own account and the competitors they track. Reads are free; the table below gives the cost of every call that is not (failed calls are always free). Before a call that costs more than 2 API credits, or one that uses AI, tell the user the cost and wait for a yes. Before any call that changes data, ask first. Use the `id` that `list_my_apps` (or `get_competitors`) returns as `appId`, never an app name or a store id. Use a country the user tracks the app in (the one they gave when adding it, or the country of its tracked keywords): a free trial tracks up to 3 countries per app, so if a tool says a country is not tracked or the trial or plan ended, tell the user once and do not try other countries.
 
 | Step | Tool (connected) | API call (key) | API credits |
 |---|---|---|---|
@@ -65,12 +65,12 @@ and **Watchlist** (promising but harder / needs validation).
 ### Keyword opportunities — {App} ({country})   ·  credits left: {remaining}
 
 **Quick wins** (track these)
-| Keyword | Volume | Difficulty | Score | You rank? | Rivals ranking |
+| Keyword | Popularity (0-100) | Difficulty | Score | You rank? | Rivals ranking |
 |---|---|---|---|---|---|
 | … | … | … | … | no | Rival A #4, Rival B #9 |
 
 **Watchlist**
-| Keyword | Volume | Difficulty | Score | Note |
+| Keyword | Popularity (0-100) | Difficulty | Score | Note |
 |---|---|---|---|---|
 
 **Next in ASOScan:** track the quick wins → track_keywords or POST /apps/{id}/keywords,
