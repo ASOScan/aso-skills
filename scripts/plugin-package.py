@@ -42,7 +42,8 @@ PLUGIN_COPIES = {"LICENSE": "LICENSE", ".claude-plugin/icon.png": "assets/logo.p
 PLUGIN_TYPES = {".md", ".json", ".yml", ".yaml", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ""}
 TEXT_TYPES = {".md", ".json", ".yml", ".yaml", ""}
 # Text that reads a key from the computer or sends one. None of it may reach the plugin folder.
-PLUGIN_BANNED = ["ASOSCAN_API_KEY", "Bearer $", "export ", "setx ", "curl ", "scripts/", "plugin:"]
+PLUGIN_BANNED = ["ASOSCAN_API_KEY", "Bearer $", "export ", "setx ", "curl", "scripts/", "plugin:",
+                 "GET /", "POST /", ".mcp.json", "/plugin ", "`401`", "write key", "read-only key"]
 SKIP_BLOCK = re.compile(r"^<!-- plugin:skip -->\n.*?^<!-- plugin:end -->\n", re.S | re.M)
 TEXT_BLOCK = re.compile(r"^<!-- plugin:text\n(.*?)^-->\n", re.S | re.M)
 
@@ -222,7 +223,56 @@ def check_repo():
 def plugin_text(source):
     text = source.replace("\r\n", "\n")
     text = SKIP_BLOCK.sub("", text)
-    return TEXT_BLOCK.sub(lambda m: m.group(1), text)
+    text = TEXT_BLOCK.sub(lambda m: m.group(1), text)
+    return connector_only(text) if API_HEADER in text else text
+
+
+API_HEADER = "| API call (key) |"
+API_CALL = re.compile(r"\b((?:GET|POST|PUT|DELETE) /[^\s`?]*)[^`\n]*")
+# Fixed text of the data skills that only API-key users need. The plugin works only through the connector.
+CONNECTOR_TEXT = [
+    (" Do not ask for an API key and do not run `curl`.", ""),
+    ("the same fields as the API responses below", "the fields shown below"),
+    ("## Getting the data (two modes)", "## Getting the data"),
+    ("3. **Neither**: hand off to **asoscan-setup**. It explains how to connect ASOScan in ChatGPT or Claude, or how to create an API key.",
+     "2. **Not connected**: hand off to **asoscan-setup**. It explains how to sign in to ASOScan."),
+    (" (2 credits, **write** key),", " (2 credits),"),
+    (" \\| ", " or "),
+]
+ERROR_CODES = re.compile(r"^- `401`.*?(?=^- )", re.S | re.M)
+API_REFERENCE = re.compile(r"^- Full reference: <https://asoscan\.com/api/developers>\n", re.M)
+
+
+def connector_only(text):
+    """The plugin copy of a data skill: tool names only, no API calls, keys or status codes."""
+    lines = text.split("\n")
+    start = next(i for i, line in enumerate(lines) if line.startswith("| Step |") and API_HEADER in line)
+    header = [cell.strip() for cell in lines[start].strip("|").split("|")]
+    tool_col, api_col = header.index("Tool (connected)"), header.index("API call (key)")
+    tools = {}
+    end = start
+    while end < len(lines) and lines[end].startswith("|"):
+        cells = lines[end].strip().strip("|").split("|")
+        if end > start + 1:
+            path = API_CALL.search(cells[api_col])
+            tools[path.group(1)] = cells[tool_col].strip().strip("`")
+        del cells[api_col]
+        lines[end] = "|" + "|".join(cells) + "|"
+        end += 1
+    lines[start] = lines[start].replace("| Tool (connected) |", "| Tool |")
+    text = "\n".join(lines)
+
+    def tool_for(match):
+        if match.group(1) not in tools:
+            raise SystemExit(f"plugin copy: no tool for the API call {match.group(0)!r}, add it to the skill's table")
+        return tools[match.group(1)]
+    text = re.sub(r"`((?:GET|POST|PUT|DELETE) [^`]*)`", lambda m: "`" + API_CALL.sub(tool_for, m.group(1)) + "`", text)
+    text = re.sub(r"(`?)(\w+)\1 or (?:GET|POST) /\S+?(?=[,\s])", r"\1\2\1", text)
+    text = re.sub(r"`(\w+)` or `\1`", r"`\1`", text)
+    for old, new in CONNECTOR_TEXT:
+        text = text.replace(old, new)
+    text = ERROR_CODES.sub("- If a tool answers with a message instead of data (sign in again, credits used up, plan limit), pass that message on and stop.\n", text)
+    return API_REFERENCE.sub("", text)
 
 
 def plugin_files():

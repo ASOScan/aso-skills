@@ -2,7 +2,7 @@
 name: competitor-analysis
 description: ASO skill for app competitor analysis, from ASOScan, the complete App Store Optimization platform for the App Store and Google Play. When the user wants to compare an app against its tracked competitors using ASOScan (keyword overlap and gaps, which store category each competitor uses, category chart rank over time, and rating trajectory), or add a new rival by store URL. Also use when the user mentions "compare my app to competitors", "who am I competing with", "add this competitor", "how do I stack up", "am I gaining or losing vs them", "what category do my competitors use", or "category ranking". For a competitor's full keyword list, see keyword-spy.
 metadata:
-  version: 1.4.1
+  version: 1.4.2
 ---
 
 # Competitor Analysis
@@ -16,38 +16,38 @@ behind, and the single biggest lever — using real rank, rating, and keyword da
 - "Add `<store URL>` as a competitor."
 - "What category do my competitors use / how's my category rank vs theirs?"
 
-## Getting the data (two modes)
+## Getting the data
 
 Pick the first mode that applies, then follow the steps below.
 
-1. **ASOScan tools are connected** (the ASOScan plugin or connector in ChatGPT or Claude, or any MCP client): use the tool named in the table. Do not ask for an API key and do not run `curl`. Tool results have the same fields as the API responses below, and a list comes back inside `items`. If a tool answers with a message instead of data (reconnect, credits used up, plan limit, "preparing"), pass that message on and stop.
-3. **Neither**: hand off to **asoscan-setup**. It explains how to connect ASOScan in ChatGPT or Claude, or how to create an API key.
+1. **ASOScan tools are connected** (the ASOScan plugin or connector in ChatGPT or Claude, or any MCP client): use the tool named in the table. Tool results have the fields shown below, and a list comes back inside `items`. If a tool answers with a message instead of data (reconnect, credits used up, plan limit, "preparing"), pass that message on and stop.
+2. **Not connected**: hand off to **asoscan-setup**. It explains how to sign in to ASOScan.
 
 ASOScan only sees the apps in the user's own account and the competitors they track. Reads are free; the table below gives the cost of every call that is not (failed calls are always free). Before a call that costs more than 2 API credits, or one that uses AI, tell the user the cost and wait for a yes. Before any call that changes data, ask first. Use the `id` that `list_my_apps` (or `get_competitors`) returns as `appId`, never an app name or a store id. Use a country the user tracks the app in (the one they gave when adding it, or the country of its tracked keywords): a free trial tracks up to 3 countries per app, so if a tool says a country is not tracked or the trial or plan ended, tell the user once and do not try other countries.
 
-| Step | Tool (connected) | API call (key) | API credits |
-|---|---|---|---|
-| Find the app | `list_my_apps` | `GET /apps` | free |
-| One app's facts (category, rating) | `get_app_details` | `GET /apps/{id}` | free |
-| Competitors | `get_competitors` | `GET /apps/{id}/competitors?country=` | free |
-| Add a rival by store link (changes data) | `add_competitor` | `POST /apps/{id}/competitors` with `{ "storeUrl": "..." }` | 2, ask first |
-| Category rank over time | `get_category_rank` | `GET /apps/{id}/category-rank?country=&days=30` | free |
-| Rating history | `get_rating_history` | `GET /apps/{id}/rating-history` | free |
+| Step | Tool | API credits |
+|---|---|---|
+| Find the app | `list_my_apps` | free |
+| One app's facts (category, rating) | `get_app_details` | free |
+| Competitors | `get_competitors` | free |
+| Add a rival by store link (changes data) | `add_competitor` | 2, ask first |
+| Category rank over time | `get_category_rank` | free |
+| Rating history | `get_rating_history` | free |
 
 ## Steps
 
-1. **Find the app** — `GET /apps` → `{ id, name, category, rating, … }` (your own
+1. **Find the app** — `list_my_apps` → `{ id, name, category, rating, … }` (your own
    `category` is here).
-2. **Competitors** — `GET /apps/{id}/competitors?country=` (free) →
+2. **Competitors** — `get_competitors` (free) →
    `[{ id, name, developer, iconUrl, rating, ratingCount, category }]`. The
    `category` is each competitor's **primary store category** — this answers "what
    category do my competitors use?" (only the primary is exposed, not Apple's
    secondary).
-3. **Add a rival** (if asked) — `POST /apps/{id}/competitors { "storeUrl": "…" }`
+3. **Add a rival** (if asked) — `add_competitor`
    (2 credits, **write** key). Confirm before writing.
-4. **Category rank over time** — `GET /apps/{id}/category-rank?country=&days=30`
+4. **Category rank over time** — `get_category_rank`
    (free) → `{ category, country, rankType, currentRank, points[]{ date, rank } }`.
-5. **Rating trajectory** — `GET /apps/{id}/rating-history` (free) →
+5. **Rating trajectory** — `get_rating_history` (free) →
    `[{ rating, totalRatings, date }]`.
 6. **Keyword overlap** — pair with **keyword-spy** on each competitor for the gap list.
 
@@ -87,12 +87,9 @@ reads on that competitor's app id (it must be a tracked competitor).
 
 ## Errors, credits & honesty
 
-- `401` → asoscan-setup · `403` no API access (or read-only key on the add) · `402`
-  out of credits · `404` not tracked · `503` not enabled yet. Reads here are
-  free; only adding a competitor costs credits.
+- If a tool answers with a message instead of data (sign in again, credits used up, plan limit), pass that message on and stop.
 - Compete on breadth, coverage, and momentum. Clean numbers — don't concede a
   rival's data is "more accurate", and don't claim a tactic guarantees a rank change.
-- Full reference: <https://asoscan.com/api/developers>
 
 ## Related
 
