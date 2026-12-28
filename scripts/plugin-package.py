@@ -1,10 +1,17 @@
 #!/usr/bin/env python3
-"""Check the ChatGPT and Claude plugin packages against the directory rules, and build the
-ChatGPT upload zip.
+"""Check the ChatGPT and Claude plugin packages against the directory rules, build the
+ChatGPT upload zip, and write the Claude plugin folder.
 
 Usage:
   python scripts/plugin-package.py check   # exit 1 and list every problem
+  python scripts/plugin-package.py sync    # rewrite the generated files in claude-plugin/, then check
   python scripts/plugin-package.py zip     # check, then write dist/asoscan-chatgpt-<version>.zip
+
+skills/ is the only source of the skill text. claude-plugin/ is the folder that Claude's plugin
+directory gets: it may hold only text and images, and it never reads an API key from the
+computer (it signs in through the connector). `sync` copies skills/ into it, drops every block
+between "<!-- plugin:skip -->" and "<!-- plugin:end -->" and unwraps every
+"<!-- plugin:text ... -->" block. `check` fails when the copy is out of date.
 
 Rules verified 2026-10-03 against developers.openai.com/plugins/deploy/submission-errors and
 claude.com/docs/plugins/pre-submission-checklist. Standard library only.
@@ -27,6 +34,17 @@ CATEGORIES = {
 MCP_URL = "https://asoscan.com/mcp"
 SYSTEM_FILES = {".DS_Store", "Thumbs.db", "desktop.ini", "__MACOSX"}
 ZIP_FILES = ["plugin.json", "mcp.json", "LICENSE", "README.md", "assets/logo.png", "assets/composer-icon.png"]
+PLUGIN = ROOT / "claude-plugin"
+# Hand-written files of the Claude plugin folder. Everything else in it comes from `sync`.
+PLUGIN_OWN = {".claude-plugin/plugin.json", ".mcp.json", "README.md"}
+PLUGIN_COPIES = {"LICENSE": "LICENSE", "assets/logo.png": "assets/logo.png"}
+# File types the directory accepts from an organization that is not Verified (text and images).
+PLUGIN_TYPES = {".md", ".json", ".yml", ".yaml", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ""}
+TEXT_TYPES = {".md", ".json", ".yml", ".yaml", ""}
+# Text that reads a key from the computer or sends one. None of it may reach the plugin folder.
+PLUGIN_BANNED = ["ASOSCAN_API_KEY", "Bearer $", "export ", "setx ", "curl ", "scripts/", "plugin:"]
+SKIP_BLOCK = re.compile(r"^<!-- plugin:skip -->\n.*?^<!-- plugin:end -->\n", re.S | re.M)
+TEXT_BLOCK = re.compile(r"^<!-- plugin:text\n(.*?)^-->\n", re.S | re.M)
 
 errors = []
 
@@ -123,36 +141,38 @@ def check_mcp():
     if load("mcp.json").get("mcpServers", {}).get("asoscan") != expected:
         fail(f"mcp.json: mcpServers.asoscan must be {expected}")
     expected_claude = {"type": "http", "url": MCP_URL}
-    if load(".mcp.json").get("mcpServers", {}).get("asoscan") != expected_claude:
-        fail(f".mcp.json: mcpServers.asoscan must be {expected_claude}")
+    if load("claude-plugin/.mcp.json").get("mcpServers", {}).get("asoscan") != expected_claude:
+        fail(f"claude-plugin/.mcp.json: mcpServers.asoscan must be {expected_claude}")
 
 
 def check_claude(openai_manifest, ui):
-    claude = load(".claude-plugin/plugin.json")
+    claude = load("claude-plugin/.claude-plugin/plugin.json")
     for key in ("name", "version", "keywords"):
         if claude.get(key) != openai_manifest.get(key):
-            fail(f".claude-plugin/plugin.json: {key} differs from plugin.json")
+            fail(f"claude-plugin/.claude-plugin/plugin.json: {key} differs from plugin.json")
     if claude.get("displayName") != ui.get("displayName"):
-        fail(".claude-plugin/plugin.json: displayName differs from the ChatGPT displayName")
+        fail("claude-plugin/.claude-plugin/plugin.json: displayName differs from the ChatGPT displayName")
     text("claude description", claude.get("description"), 1000)
     for key in ("homepage", "documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl"):
         url(f"claude {key}", claude.get(key))
-    square_png("claude icon", claude.get("icon", ""))
+    square_png("claude icon", "claude-plugin/" + claude.get("icon", "").removeprefix("./"))
     if not claude.get("author", {}).get("name"):
-        fail(".claude-plugin/plugin.json: author.name required")
+        fail("claude-plugin/.claude-plugin/plugin.json: author.name required")
+    if "userConfig" in claude or "hooks" in claude:
+        fail("claude-plugin: no userConfig or hooks, the plugin signs in through the connector")
     market = load(".claude-plugin/marketplace.json")
     entries = market.get("plugins", [])
-    if len(entries) != 1 or entries[0].get("name") != claude.get("name") or entries[0].get("source") != "./":
-        fail("marketplace.json: exactly one entry, same name as plugin.json, source './'")
+    if len(entries) != 1 or entries[0].get("name") != claude.get("name") or entries[0].get("source") != "./claude-plugin":
+        fail("marketplace.json: exactly one entry, same name as plugin.json, source './claude-plugin'")
     if not market.get("owner", {}).get("name"):
         fail("marketplace.json: owner.name required")
     if not market.get("metadata", {}).get("description"):
         fail("marketplace.json: metadata.description required (claude plugin validate --strict)")
 
 
-def check_skills(plugin_name, version):
+def check_skills(plugin_name, version, base=ROOT):
     count = 0
-    for skill_md in sorted((ROOT / "skills").glob("*/SKILL.md")):
+    for skill_md in sorted((base / "skills").glob("*/SKILL.md")):
         count += 1
         folder = skill_md.parent.name
         match = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n(.*)$", skill_md.read_text(encoding="utf-8"), re.S)
@@ -199,12 +219,78 @@ def check_repo():
             fail(f"file over 5 MiB: {path.relative_to(ROOT)}")
 
 
+def plugin_text(source):
+    text = source.replace("\r\n", "\n")
+    text = SKIP_BLOCK.sub("", text)
+    return TEXT_BLOCK.sub(lambda m: m.group(1), text)
+
+
+def plugin_files():
+    """The generated files of claude-plugin/, as {relative path: bytes}."""
+    files = {}
+    for path in sorted((ROOT / "skills").rglob("*")):
+        if path.is_file():
+            data = path.read_bytes()
+            if path.suffix == ".md":
+                data = plugin_text(data.decode("utf-8")).encode("utf-8")
+            files[path.relative_to(ROOT).as_posix()] = data
+    for target, source in PLUGIN_COPIES.items():
+        data = (ROOT / source).read_bytes()
+        files[target] = data.replace(b"\r\n", b"\n") if source == "LICENSE" else data
+    return files
+
+
+def check_plugin_folder(plugin_name, version):
+    expected = plugin_files()
+    present = {p.relative_to(PLUGIN).as_posix(): p for p in PLUGIN.rglob("*") if p.is_file()}
+    for rel, data in expected.items():
+        on_disk = present.get(rel)
+        actual = on_disk.read_bytes() if on_disk else None
+        if actual is not None and on_disk.suffix.lower() in TEXT_TYPES:
+            actual = actual.replace(b"\r\n", b"\n")
+        if actual != data:
+            fail(f"claude-plugin/{rel}: out of date, run: python scripts/plugin-package.py sync")
+    for rel in sorted(PLUGIN_OWN - present.keys()):
+        fail(f"claude-plugin/{rel}: missing")
+    for rel, path in present.items():
+        suffix = path.suffix.lower()
+        if rel not in expected and rel not in PLUGIN_OWN:
+            fail(f"claude-plugin/{rel}: not a plugin file (generated files come from sync)")
+        if suffix not in PLUGIN_TYPES:
+            fail(f"claude-plugin/{rel}: file type not accepted for an organization that is not Verified")
+        if suffix in TEXT_TYPES:
+            content = path.read_text(encoding="utf-8")
+            for banned in PLUGIN_BANNED:
+                if banned in content:
+                    fail(f"claude-plugin/{rel}: contains {banned!r}, mark the block with <!-- plugin:skip -->")
+    readme = PLUGIN / "README.md"
+    if readme.is_file() and len(re.findall(r"[A-Za-z0-9][\w'-]*", readme.read_text(encoding="utf-8"))) < 40:
+        fail("claude-plugin/README.md: at least 40 words")
+    check_skills(plugin_name, version, PLUGIN)
+
+
+def sync():
+    for path in sorted(PLUGIN.rglob("*"), reverse=True):
+        rel = path.relative_to(PLUGIN).as_posix()
+        if path.is_file() and rel not in PLUGIN_OWN:
+            path.unlink()
+        elif path.is_dir() and not any(path.iterdir()):
+            path.rmdir()
+    files = plugin_files()
+    for rel, data in files.items():
+        target = PLUGIN / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+    print(f"wrote {len(files)} generated files in claude-plugin/")
+
+
 def check():
     manifest = load("plugin.json")
     ui = check_openai(manifest)
     check_mcp()
     check_claude(manifest, ui)
     check_skills(manifest.get("name", ""), manifest.get("version", ""))
+    check_plugin_folder(manifest.get("name", ""), manifest.get("version", ""))
     check_repo()
     return manifest
 
@@ -220,9 +306,11 @@ def build_zip(manifest):
 
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in ("check", "zip"):
+    if len(sys.argv) != 2 or sys.argv[1] not in ("check", "sync", "zip"):
         print(__doc__)
         return 2
+    if sys.argv[1] == "sync":
+        sync()
     manifest = check()
     if errors:
         print("\n".join(f"FAIL {e}" for e in errors))

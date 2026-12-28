@@ -45,6 +45,12 @@ Rules that keep the pack consistent:
 2. **The `description` earns the skill.** It's how the agent decides whether to use it — write it in
    the third person with concrete trigger phrases, and say when *not* to use it.
 3. **Keep `SKILL.md` focused** (aim for under ~500 lines). Put long tables in `reference/`.
+4. **Edit skills only in `skills/`.** The Claude plugin folder `claude-plugin/` is generated from it.
+   Put every line that reads or sends an API key between `<!-- plugin:skip -->` and
+   `<!-- plugin:end -->`, because the plugin uses only the connector. Text that only the plugin
+   needs goes in a `<!-- plugin:text ... -->` block. Then run
+   `python scripts/plugin-package.py sync`. `python scripts/plugin-package.py check` fails when
+   `claude-plugin/` is out of date, or when it holds a key line or a file that is not text or an image.
 
 ## The honesty rules (non-negotiable)
 
@@ -66,6 +72,8 @@ two first.
 ## Test your change
 
 - `bash scripts/asoscan-check.sh` — validates a key and that the API is reachable.
+- `python scripts/plugin-package.py check` — checks the ChatGPT package and the Claude plugin folder.
+- `claude plugin validate ./claude-plugin --strict --profile directory` — Claude's own plugin validator.
 - The [`evals/`](evals/) folder has manual scenarios; add one when you add a skill.
 - Install locally and try it: `npx skills add <your-fork>/aso-skills --skill <name>`, or copy
   `skills/<name>/` into `.claude/skills/`.
