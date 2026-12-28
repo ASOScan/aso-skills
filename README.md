@@ -194,6 +194,11 @@ Full walkthrough: [`reference/onboarding.md`](reference/onboarding.md).
 - The Claude plugin never reads an API key. It uses only the connector.
 - Nothing else is sent anywhere. No package contains a credential.
 
+## What's new in 1.4.1
+
+- The data skills use the app id from `list_my_apps` as `appId`, never an app name, and use a country the app is tracked in. On a free trial an app tracks up to 3 countries, so when a tool says a country is not tracked or the trial ended, the skills tell the user once instead of trying other countries.
+- Keyword `volume` is shown as "Popularity (0-100)", because it is a 0 to 100 score, not searches per month.
+
 ## What's new in 1.4.0
 
 - The Claude plugin moved to its own folder, `claude-plugin/`, with only Markdown, JSON and images. It signs in through the connector and never reads an API key. `python scripts/plugin-package.py sync` writes it from `skills/`, so the skill text has one source.
