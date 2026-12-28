@@ -2,7 +2,7 @@
 name: keyword-opportunities
 description: ASO skill for app store keyword opportunities, from ASOScan, the complete App Store Optimization platform for the App Store and Google Play. When the user wants the best untapped keywords for an app tracked in ASOScan (gap-scored suggestions ranked by opportunity score, each showing which competitors already rank for the term). Also use when the user mentions "what keywords should I target", "find keyword opportunities", "what am I missing", "keyword gaps vs my competitors", or "suggest keywords to add". Can also start tracking the chosen terms. For validating a specific term's volume/difficulty, see keyword-intelligence.
 metadata:
-  version: 1.4.1
+  version: 1.4.2
 ---
 
 # Keyword Opportunities
@@ -16,33 +16,33 @@ suggestions, then track the winners, all from real numbers.
 - "Where are my keyword gaps vs competitors?"
 - "Suggest high-opportunity keywords for my app."
 
-## Getting the data (two modes)
+## Getting the data
 
 Pick the first mode that applies, then follow the steps below.
 
-1. **ASOScan tools are connected** (the ASOScan plugin or connector in ChatGPT or Claude, or any MCP client): use the tool named in the table. Do not ask for an API key and do not run `curl`. Tool results have the same fields as the API responses below, and a list comes back inside `items`. If a tool answers with a message instead of data (reconnect, credits used up, plan limit, "preparing"), pass that message on and stop.
-3. **Neither**: hand off to **asoscan-setup**. It explains how to connect ASOScan in ChatGPT or Claude, or how to create an API key.
+1. **ASOScan tools are connected** (the ASOScan plugin or connector in ChatGPT or Claude, or any MCP client): use the tool named in the table. Tool results have the fields shown below, and a list comes back inside `items`. If a tool answers with a message instead of data (reconnect, credits used up, plan limit, "preparing"), pass that message on and stop.
+2. **Not connected**: hand off to **asoscan-setup**. It explains how to sign in to ASOScan.
 
 ASOScan only sees the apps in the user's own account and the competitors they track. Reads are free; the table below gives the cost of every call that is not (failed calls are always free). Before a call that costs more than 2 API credits, or one that uses AI, tell the user the cost and wait for a yes. Before any call that changes data, ask first. Use the `id` that `list_my_apps` (or `get_competitors`) returns as `appId`, never an app name or a store id. Use a country the user tracks the app in (the one they gave when adding it, or the country of its tracked keywords): a free trial tracks up to 3 countries per app, so if a tool says a country is not tracked or the trial or plan ended, tell the user once and do not try other countries.
 
-| Step | Tool (connected) | API call (key) | API credits |
-|---|---|---|---|
-| Find the app | `list_my_apps` | `GET /apps` | free |
-| Opportunities | `find_keyword_opportunities` | `GET /apps/{id}/opportunities?country=&limit=50` | 2 |
-| Validate a finalist | `research_keyword` | `GET /apps/{id}/keywords/research?term=&country=` | 8, say the cost first |
-| Track the picks (changes data) | `track_keywords` | `POST /apps/{id}/keywords` with `{ "terms": [...], "country": "US" }` | 2, ask first |
+| Step | Tool | API credits |
+|---|---|---|
+| Find the app | `list_my_apps` | free |
+| Opportunities | `find_keyword_opportunities` | 2 |
+| Validate a finalist | `research_keyword` | 8, say the cost first |
+| Track the picks (changes data) | `track_keywords` | 2, ask first |
 
 ## Steps
 
-1. **Find the app** — `GET /apps` → use the `id`.
-2. **Opportunities** — `GET /apps/{id}/opportunities?country=&limit=50` (**2 credits**,
+1. **Find the app** — `list_my_apps` → use the `id`.
+2. **Opportunities** — `find_keyword_opportunities` (**2 credits**,
    limit 1–200). Each row: `{ term, volume, difficulty, opportunityScore,
    competitorRanks[]{ name, rank, isYou } }`. There is **no** "source" field — rank
    by `opportunityScore` and read `competitorRanks` for context (the entry with
    `isYou: true` is the owner; `rank: null` there = you don't rank yet).
 3. **(Optional) validate a shortlisted term** — the research call in
    **keyword-intelligence** (8 credits), for a few finalists only.
-4. **(Optional) track the picks** — `POST /apps/{id}/keywords` with
+4. **(Optional) track the picks** — `track_keywords` with
    `{ "terms": [...], "country": "US" }` (**2 credits**, needs a **write** key; up
    to 500 terms) → `{ added[], skipped[]{ term, reason } }`.
 
@@ -73,7 +73,7 @@ and **Watchlist** (promising but harder / needs validation).
 | Keyword | Popularity (0-100) | Difficulty | Score | Note |
 |---|---|---|---|---|
 
-**Next in ASOScan:** track the quick wins → track_keywords or POST /apps/{id}/keywords,
+**Next in ASOScan:** track the quick wins → track_keywords,
 then place them with `metadata-audit`.
 ```
 
@@ -81,11 +81,8 @@ If the user approves tracking, call the write endpoint and report `added`/`skipp
 
 ## Errors, credits & honesty
 
-- `401` → asoscan-setup · `403` = no API access **or** a read-only key on the write
-  call (tell them to create a **read + write** key) · `402` out of credits · `429`
-  back off · `503` not enabled yet. Opportunities = 2 credits, tracking = 2.
+- If a tool answers with a message instead of data (sign in again, credits used up, plan limit), pass that message on and stop.
 - Present numbers cleanly; never track terms without asking; don't overpromise ranks.
-- Full reference: <https://asoscan.com/api/developers>
 
 ## Related
 

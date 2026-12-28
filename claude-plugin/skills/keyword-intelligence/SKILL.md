@@ -2,7 +2,7 @@
 name: keyword-intelligence
 description: ASO skill for app store keyword research and rank tracking, from ASOScan, the complete App Store Optimization platform for the App Store and Google Play. When the user wants to analyze keyword performance for an app tracked in ASOScan (real search volume, difficulty, the app's current rank and rank movement, daily rank history, weekly volume/difficulty trends), or live on-demand research for a new term. Also use when the user mentions "how hard is this keyword", "search volume for X", "where do I rank for Y", "is my rank going up or down", "show my rank history", or "research this keyword". For discovering new keywords to target, see keyword-opportunities.
 metadata:
-  version: 1.4.1
+  version: 1.4.2
 ---
 
 # Keyword Intelligence
@@ -17,36 +17,36 @@ effort and how the app is trending — so you prioritize from numbers, not hunch
 - "Show me my rank history / volume trend for `<keyword>`."
 - "Research `<a keyword I don't track yet>`."
 
-## Getting the data (two modes)
+## Getting the data
 
 Pick the first mode that applies, then follow the steps below.
 
-1. **ASOScan tools are connected** (the ASOScan plugin or connector in ChatGPT or Claude, or any MCP client): use the tool named in the table. Do not ask for an API key and do not run `curl`. Tool results have the same fields as the API responses below, and a list comes back inside `items`. If a tool answers with a message instead of data (reconnect, credits used up, plan limit, "preparing"), pass that message on and stop.
-3. **Neither**: hand off to **asoscan-setup**. It explains how to connect ASOScan in ChatGPT or Claude, or how to create an API key.
+1. **ASOScan tools are connected** (the ASOScan plugin or connector in ChatGPT or Claude, or any MCP client): use the tool named in the table. Tool results have the fields shown below, and a list comes back inside `items`. If a tool answers with a message instead of data (reconnect, credits used up, plan limit, "preparing"), pass that message on and stop.
+2. **Not connected**: hand off to **asoscan-setup**. It explains how to sign in to ASOScan.
 
 ASOScan only sees the apps in the user's own account and the competitors they track. Reads are free; the table below gives the cost of every call that is not (failed calls are always free). Before a call that costs more than 2 API credits, or one that uses AI, tell the user the cost and wait for a yes. Before any call that changes data, ask first. Use the `id` that `list_my_apps` (or `get_competitors`) returns as `appId`, never an app name or a store id. Use a country the user tracks the app in (the one they gave when adding it, or the country of its tracked keywords): a free trial tracks up to 3 countries per app, so if a tool says a country is not tracked or the trial or plan ended, tell the user once and do not try other countries.
 
-| Step | Tool (connected) | API call (key) | API credits |
-|---|---|---|---|
-| Find the app | `list_my_apps` | `GET /apps` | free |
-| Tracked keywords | `get_tracked_keywords` | `GET /apps/{id}/keywords?country=&rankWindow=7d` | free |
-| Rank history | `get_keyword_rank_history` | `GET /apps/{id}/keywords/{keywordId}/history?days=30` | free |
-| Volume and difficulty trend | `get_keyword_metrics_history` | `GET /apps/{id}/keywords/{keywordId}/metrics-history?days=180` | free |
-| Live research | `research_keyword` | `GET /apps/{id}/keywords/research?term=&country=` | 8, say the cost first |
+| Step | Tool | API credits |
+|---|---|---|
+| Find the app | `list_my_apps` | free |
+| Tracked keywords | `get_tracked_keywords` | free |
+| Rank history | `get_keyword_rank_history` | free |
+| Volume and difficulty trend | `get_keyword_metrics_history` | free |
+| Live research | `research_keyword` | 8, say the cost first |
 
 ## Steps
 
-1. **Find the app** — `GET /apps` → each `{ id, name, platform, storeId, category }`.
+1. **Find the app** — `list_my_apps` → each `{ id, name, platform, storeId, category }`.
    Use the `id`.
-2. **Tracked keywords + current state** — `GET /apps/{id}/keywords?country=&rankWindow=7d`
+2. **Tracked keywords + current state** — `get_tracked_keywords`
    (free). Each row: `{ id, term, country, rank, rankDelta, rankCheckedAt,
    volume, difficulty, isFavorite }`. `rankWindow` = `1d|7d|30d`. Fetch the list
    once and filter locally. The row's `id` is the `{keywordId}` for history calls.
-3. **Rank history** — `GET /apps/{id}/keywords/{keywordId}/history?days=30`
+3. **Rank history** — `get_keyword_rank_history`
    (free) → `[{ rank, recordedAt }]` (days 1–365).
-4. **Volume/difficulty trend** — `GET /apps/{id}/keywords/{keywordId}/metrics-history?days=180`
+4. **Volume/difficulty trend** — `get_keyword_metrics_history`
    (free) → `{ term, country, volume[]{ at, value }, difficulty[]{ at, value } }`.
-5. **Live research** (a term not tracked yet) — `GET /apps/{id}/keywords/research?term=…&country=US`
+5. **Live research** (a term not tracked yet) — `research_keyword`
    (**8 credits every time, cache hit or not — reuse your own result instead of
    calling it twice for the same term in one conversation, that bills the user
    again for an answer you already have**; URL-encode the term) → `{ term,
@@ -98,12 +98,9 @@ and place them with **metadata-audit**.
 
 ## Errors, credits & honesty
 
-- `401` → asoscan-setup · `403` → plan without API access · `402` out of credits
-  (read `X-ApiCredits-Remaining`/`-Reset`) · `429` back off · `404` not tracked ·
-  `503` API not enabled yet. Reads here are free; live research spends credits on success, failed calls are free.
+- If a tool answers with a message instead of data (sign in again, credits used up, plan limit), pass that message on and stop.
 - Present volume/difficulty as clean numbers — don't label them "estimated" or
   guess their source. Never promise a specific rank.
-- Full reference: <https://asoscan.com/api/developers>
 
 ## Related
 

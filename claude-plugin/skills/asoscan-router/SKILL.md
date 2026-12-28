@@ -2,7 +2,7 @@
 name: asoscan-router
 description: The ASOScan ASO skill and companion for the complete App Store Optimization platform on the App Store and Google Play. Start here for almost any App Store Optimization (ASO) task powered by ASOScan, not only an exact phrase match, including adding or tracking an app, keyword volume or difficulty, app rank or rank tracking, keyword opportunities (including brand/community keyword matches), competitor analysis, review sentiment, review replies, listing text for another language, a metadata/listing audit, or ASO recommendations for an app. Also use when the user mentions "ASO", "app store optimization", "keyword volume", "keyword difficulty", "my app's rank", "keywords my competitor ranks for", "audit my app listing", "what should I improve", or "how do I get more downloads/installs". It checks that the ASOScan tools are connected or an API key is set, then checks the user has finished setup (an app, its tracking country, and at least one competitor), and routes to the right ASOScan skill.
 metadata:
-  version: 1.4.1
+  version: 1.4.2
 ---
 
 # ASOScan Router
@@ -92,10 +92,6 @@ If the intent is ambiguous, ask one clarifying question, then route.
 ## Calling the ASOScan API (shared conventions)
 
 - **With ASOScan tools connected, skip this section:** use the tools; they need no key and their messages already explain errors.
-- **Errors:** `401` missing/invalid key → asoscan-setup · `403` no API access →
-  upgrade, or read-only key on a write → needs a write key · `402` out of credits
-  (read `X-ApiCredits-Remaining` / `-Reset`) · `429` back off · `404` not
-  owned/tracked · `503` API not enabled for this account yet.
 - **Credits:** every single-app read (details, score, recommendations, listing
   text, keywords, competitors, rank/rating history, reviews) is free; failed
   calls are always free too. `find_keyword_opportunities` (2) and
@@ -104,7 +100,6 @@ If the intent is ambiguous, ask one clarifying question, then route.
   from a cache, so reuse a result instead of asking twice for the same term).
   Every write and AI tool costs credits (2, some also an AI credit). Watch
   `X-ApiCredits-Remaining`.
-- **Full reference + try-it console:** <https://asoscan.com/api/developers>
 
 ## Honesty
 

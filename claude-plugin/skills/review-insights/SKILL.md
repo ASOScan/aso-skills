@@ -2,7 +2,7 @@
 name: review-insights
 description: ASO skill for app review analysis, from ASOScan, the complete App Store Optimization platform for the App Store and Google Play. When the user wants to understand what users say about an app using ASOScan (overall review sentiment plus the top topics, feature requests, and bugs mentioned, and the raw reviews behind them). Also use when the user mentions "what are users saying", "review sentiment", "top complaints", "what features are people asking for", "what bugs are mentioned", or "summarize my reviews". Also use to draft a reply to a review and, after the user approves the exact text, post it ("reply to this review", "write a reply"). Works for your app or a tracked competitor.
 metadata:
-  version: 1.4.1
+  version: 1.4.2
 ---
 
 # Review Insights
@@ -16,33 +16,33 @@ feel, what they keep asking for, and what's breaking.
 - "Top complaints / feature requests / bugs."
 - "Summarize the latest reviews." (also for a tracked competitor)
 
-## Getting the data (two modes)
+## Getting the data
 
 Pick the first mode that applies, then follow the steps below.
 
-1. **ASOScan tools are connected** (the ASOScan plugin or connector in ChatGPT or Claude, or any MCP client): use the tool named in the table. Do not ask for an API key and do not run `curl`. Tool results have the same fields as the API responses below, and a list comes back inside `items`. If a tool answers with a message instead of data (reconnect, credits used up, plan limit, "preparing"), pass that message on and stop.
-3. **Neither**: hand off to **asoscan-setup**. It explains how to connect ASOScan in ChatGPT or Claude, or how to create an API key.
+1. **ASOScan tools are connected** (the ASOScan plugin or connector in ChatGPT or Claude, or any MCP client): use the tool named in the table. Tool results have the fields shown below, and a list comes back inside `items`. If a tool answers with a message instead of data (reconnect, credits used up, plan limit, "preparing"), pass that message on and stop.
+2. **Not connected**: hand off to **asoscan-setup**. It explains how to sign in to ASOScan.
 
 ASOScan only sees the apps in the user's own account and the competitors they track. Reads are free; the table below gives the cost of every call that is not (failed calls are always free). Before a call that costs more than 2 API credits, or one that uses AI, tell the user the cost and wait for a yes. Before any call that changes data, ask first. Use the `id` that `list_my_apps` (or `get_competitors`) returns as `appId`, never an app name or a store id. Use a country the user tracks the app in (the one they gave when adding it, or the country of its tracked keywords): a free trial tracks up to 3 countries per app, so if a tool says a country is not tracked or the trial or plan ended, tell the user once and do not try other countries.
 
-| Step | Tool (connected) | API call (key) | API credits |
-|---|---|---|---|
-| Find the app | `list_my_apps` | `GET /apps` | free |
-| Insights | `get_review_insights` | `GET /apps/{id}/reviews/insights` | free |
-| Raw reviews | `get_reviews` | `GET /apps/{id}/reviews?page=1&pageSize=20&rating=&sort=newest` | free |
-| Saved reply templates | `list_reply_templates` | `GET /apps/{id}/reviews/reply-templates` | free |
-| Draft a reply (AI) | `draft_review_reply` | `POST /apps/{id}/reviews/{reviewId}/reply-draft` with `{ "instructions": "...", "autoSelectKeyword": true }` | 2 + 1 AI credit, say the cost first |
-| Post a reply (goes to the store) | `post_review_reply` | `POST /apps/{id}/reviews/{reviewId}/reply` with `{ "text": "..." }` | 2, exact text and a clear yes first |
+| Step | Tool | API credits |
+|---|---|---|
+| Find the app | `list_my_apps` | free |
+| Insights | `get_review_insights` | free |
+| Raw reviews | `get_reviews` | free |
+| Saved reply templates | `list_reply_templates` | free |
+| Draft a reply (AI) | `draft_review_reply` | 2 + 1 AI credit, say the cost first |
+| Post a reply (goes to the store) | `post_review_reply` | 2, exact text and a clear yes first |
 
 ## Steps
 
-1. **Find the app** — `GET /apps` → use the `id`. For a rival, it must be a tracked
+1. **Find the app** — `list_my_apps` → use the `id`. For a rival, it must be a tracked
    competitor first (see **competitor-analysis**).
-2. **Insights** — `GET /apps/{id}/reviews/insights` (free) →
+2. **Insights** — `get_review_insights` (free) →
    `{ totalAnalyzed, totalPending, sentiment{ positive, neutral, negative,
    averageScore }, topTopics[]{ label, count }, topFeatureRequests[]{ label, count },
    topBugs[]{ label, count } }`.
-3. **Raw reviews** (for evidence) — `GET /apps/{id}/reviews?page=1&pageSize=20&rating=&sort=newest`
+3. **Raw reviews** (for evidence) — `get_reviews`
    (free; pageSize 1–100; `rating=1..5` to isolate detractors/promoters) →
    `{ items[]{ id, author, rating, title, body, version, country, postedAt,
    developerResponse, developerResponseAt }, page, pageSize, totalCount, totalPages }`.
@@ -93,12 +93,9 @@ Replies help users and show the app is cared for. They are not a search-ranking 
 
 ## Errors, credits & honesty
 
-- `401` → asoscan-setup · `403` no API access · `402` out of credits · `404` not
-  tracked · `503` not enabled yet. Reads here are free; drafting or posting a
-  reply costs credits.
+- If a tool answers with a message instead of data (sign in again, credits used up, plan limit), pass that message on and stop.
 - **Never fabricate reviews.** Replying to reviews builds trust/retention but is
   **not** a search-ranking signal — don't frame replies as an ASO lever.
-- Full reference: <https://asoscan.com/api/developers>
 
 ## Related
 

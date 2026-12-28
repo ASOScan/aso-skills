@@ -2,7 +2,7 @@
 name: asoscan-setup
 description: ASO skill setup for ASOScan, the complete App Store Optimization platform for the App Store and Google Play. When the user wants to set up ASOScan, for example to connect the ASOScan plugin or connector in ChatGPT or Claude, get an API access key for a coding agent, set up webhooks (including Slack or Microsoft Teams alerts), or connect Google Play Console or App Store Connect. Also use when the user mentions "connect ASOScan", "connect my ASOScan account", "get my API key", "set up webhooks", "send alerts to Slack", "connect my Play Console", "connect my App Store account", or "how do I hook this up". Works with no account and no key.
 metadata:
-  version: 1.4.1
+  version: 1.4.2
 ---
 
 # ASOScan Setup & Connect
@@ -52,7 +52,7 @@ your team reacts without polling.
 
 **Where:** ASOScan **dashboard → Settings → Webhooks**. Webhooks are **configured in
 the dashboard, not via the public API** — a skill can't self-register them; guide
-the user, don't `curl` it.
+the user to that page.
 
 **Steps (ASOScan side) — the form is inline on that page:**
 1. Go to **Settings → Webhooks**.

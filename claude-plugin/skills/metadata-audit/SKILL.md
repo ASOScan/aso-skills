@@ -2,7 +2,7 @@
 name: metadata-audit
 description: ASO skill for an ASO audit of your app store listing, from ASOScan, the complete App Store Optimization platform for the App Store and Google Play. When the user wants to audit or improve an app's store listing metadata using ASOScan (the current title, subtitle/short description, description, keyword field, and what's-new, plus ASOScan's ASO score and recommendations and the change history), then draft specific, honest improvements within the platform's character limits. Also use when the user mentions "audit my listing", "improve my metadata", "optimize my title/subtitle/description", "what's my ASO score", "rewrite my app store copy", or "what changed in my listing", or wants listing text drafted for another language ("translate my listing", "localize my listing"). For choosing which keywords to target, see keyword-opportunities.
 metadata:
-  version: 1.4.1
+  version: 1.4.2
 ---
 
 # Metadata Audit
@@ -15,39 +15,39 @@ specific, within limits, and honest.
 - "Audit / optimize my app listing." · "What's my ASO score and how do I raise it?"
 - "Rewrite my title / subtitle / description." · "What metadata changed recently?"
 
-## Getting the data (two modes)
+## Getting the data
 
 Pick the first mode that applies, then follow the steps below.
 
-1. **ASOScan tools are connected** (the ASOScan plugin or connector in ChatGPT or Claude, or any MCP client): use the tool named in the table. Do not ask for an API key and do not run `curl`. Tool results have the same fields as the API responses below, and a list comes back inside `items`. If a tool answers with a message instead of data (reconnect, credits used up, plan limit, "preparing"), pass that message on and stop.
-3. **Neither**: hand off to **asoscan-setup**. It explains how to connect ASOScan in ChatGPT or Claude, or how to create an API key.
+1. **ASOScan tools are connected** (the ASOScan plugin or connector in ChatGPT or Claude, or any MCP client): use the tool named in the table. Tool results have the fields shown below, and a list comes back inside `items`. If a tool answers with a message instead of data (reconnect, credits used up, plan limit, "preparing"), pass that message on and stop.
+2. **Not connected**: hand off to **asoscan-setup**. It explains how to sign in to ASOScan.
 
 ASOScan only sees the apps in the user's own account and the competitors they track. Reads are free; the table below gives the cost of every call that is not (failed calls are always free). Before a call that costs more than 2 API credits, or one that uses AI, tell the user the cost and wait for a yes. Before any call that changes data, ask first. Use the `id` that `list_my_apps` (or `get_competitors`) returns as `appId`, never an app name or a store id. Use a country the user tracks the app in (the one they gave when adding it, or the country of its tracked keywords): a free trial tracks up to 3 countries per app, so if a tool says a country is not tracked or the trial or plan ended, tell the user once and do not try other countries.
 
-| Step | Tool (connected) | API call (key) | API credits |
-|---|---|---|---|
-| Find the app | `list_my_apps` | `GET /apps` | free |
-| ASO score | `get_aso_score` | `GET /apps/{id}/aso-score?country=` | free |
-| ASOScan recommendations | `get_aso_recommendations` | `GET /apps/{id}/recommendations` | free |
-| Current listing text | `get_listing_metadata` | `GET /apps/{id}/metadata?country=` | free |
-| Change history | `get_metadata_changelog` | `GET /apps/{id}/metadata/changelog?country=` | free |
-| Saved drafts for other languages | `list_localized_drafts` | `GET /apps/{id}/localizations/drafts` | free |
-| Draft listing text for another language (AI) | `draft_localized_metadata` | `POST /apps/{id}/localizations/{locale}/draft` | 2 + 1 AI credit, say the cost first |
+| Step | Tool | API credits |
+|---|---|---|
+| Find the app | `list_my_apps` | free |
+| ASO score | `get_aso_score` | free |
+| ASOScan recommendations | `get_aso_recommendations` | free |
+| Current listing text | `get_listing_metadata` | free |
+| Change history | `get_metadata_changelog` | free |
+| Saved drafts for other languages | `list_localized_drafts` | free |
+| Draft listing text for another language (AI) | `draft_localized_metadata` | 2 + 1 AI credit, say the cost first |
 
 ## Steps
 
-1. **Find the app** — `GET /apps` → note the `id` and `platform` (Apple vs Google —
+1. **Find the app** — `list_my_apps` → note the `id` and `platform` (Apple vs Google —
    the rules differ).
-2. **ASO score (authoritative)** — `GET /apps/{id}/aso-score?country=` (free) →
+2. **ASO score (authoritative)** — `get_aso_score` (free) →
    `{ overall, metadata, ratings, conversion, conversionIsProxy, grade, platform,
    recommendations[]{ category, severity, title, description } }` (`overall` 0–100,
    each pillar 0–25; severity
    `critical|warning|info`). **Use this as the headline number; don't invent one.**
-3. **Recommendations** (`get_aso_recommendations` or `GET /apps/{id}/recommendations`) → `{ items[]{ id, status, platform, category, priority, title, why, how, expectedImpact, updatedAt }, generatedAt }`. Lead with the highest priority items and use their `why` and `how` in your field-by-field advice.
-4. **Current metadata**: `GET /apps/{id}/metadata?country=` (free) →
+3. **Recommendations** (`get_aso_recommendations`) → `{ items[]{ id, status, platform, category, priority, title, why, how, expectedImpact, updatedAt }, generatedAt }`. Lead with the highest priority items and use their `why` and `how` in your field-by-field advice.
+4. **Current metadata**: `get_listing_metadata` (free) →
    `{ title, subtitle, promotionalText, keywords, shortDescription, description,
    whatsNew, releaseDate }`. A **404** = nothing captured yet.
-5. **Change history**: `GET /apps/{id}/metadata/changelog?country=` (free) →
+5. **Change history**: `get_metadata_changelog` (free) →
    `[{ field, oldValue, newValue, changedAt, oldVersion, newVersion }]`.
 6. **Target keywords**: pull winners from **keyword-opportunities** / **keyword-intelligence**.
 
@@ -133,12 +133,9 @@ Describe the benefit only as Apple documents it: localized name, subtitle and ke
 
 ## Errors, credits & honesty
 
-- `401` → asoscan-setup · `403` no API access · `402` out of credits · `404` no
-  metadata yet · `503` not enabled yet. Reads here are free; only drafting a
-  localized listing costs credits (2 API + 1 AI).
+- If a tool answers with a message instead of data (sign in again, credits used up, plan limit), pass that message on and stop.
 - No invented claims/awards/"#1" superlatives (also banned in Google titles).
   Respect limits exactly. Recommend the outcome, not a guaranteed rank.
-- Full reference: <https://asoscan.com/api/developers>
 
 ## Related
 
