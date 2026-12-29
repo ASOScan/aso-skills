@@ -2,12 +2,12 @@
 name: asoscan-router
 description: The ASOScan ASO skill and companion for the complete App Store Optimization platform on the App Store and Google Play. Start here for almost any App Store Optimization (ASO) task powered by ASOScan, not only an exact phrase match, including adding or tracking an app, keyword volume or difficulty, app rank or rank tracking, keyword opportunities (including brand/community keyword matches), competitor analysis, review sentiment, review replies, listing text for another language, a metadata/listing audit, or ASO recommendations for an app. Also use when the user mentions "ASO", "app store optimization", "keyword volume", "keyword difficulty", "my app's rank", "keywords my competitor ranks for", "audit my app listing", "what should I improve", or "how do I get more users". It checks that the ASOScan tools are connected or an API key is set, then checks the user has finished onboarding (an app, its tracking country, and at least one competitor), and routes to the right ASOScan skill.
 metadata:
-  version: 1.4.5
+  version: 1.4.6
 ---
 
 # ASOScan Router
 
-The entry point for the ASOScan skill pack. ASOScan gives you **real** ASO data:
+The entry point for the ASOScan skills. ASOScan gives you **real** ASO data:
 keyword volume and difficulty, your live rank, opportunities, competitor keywords
 and review sentiment, so you optimize from numbers instead of guessing. This
 skill (1) checks that ASOScan is reachable, through the connected ASOScan tools
@@ -39,7 +39,7 @@ conversation, even if a prior session already connected the user.
 anything else** — this is the single most common reason ASOScan tools fail, so
 treat it as the default next step whenever `list_my_apps` is empty, not a special
 case to wait for:
-1. Ask for the app's App Store or Google Play link (or bundle/package id) and
+1. Ask for the app's App Store or Google Play link (or its store id) and
    **which country to track** (never guess a country).
 2. If the app is **not published yet**, it cannot be added directly: offer to
    track a similar, already-published competitor app instead, so the user still
@@ -47,7 +47,7 @@ case to wait for:
 3. Call `add_app` (2 API credits, 1 app slot). The ASO score and recommendations
    are ready in about a minute; keyword opportunities a few minutes later.
 4. Then offer `add_competitor` for 1 to 3 rivals. Ask for the competitor's
-   **store link specifically**, not a bundle/package id, `add_competitor`
+   **store link specifically**, not a bare store id, `add_competitor`
    cannot resolve a bare id the way `add_app` can, it needs the real App
    Store or Google Play page URL. The same onboarding ASOScan's own
    onboarding asks for. A user with an app but no competitors is still mid-onboarding,
@@ -65,7 +65,7 @@ they can also do the whole onboarding in the ASOScan dashboard at **asoscan.com*
 chat round trip required.
 
 For an iOS app, mention once that connecting App Store Connect (see
-`asoscan-setup`) reveals the real hidden 100-byte keyword field instead of
+`asoscan-setup`) reveals the real hidden 100-character keyword field instead of
 just the public listing text, and is required before posting a review reply.
 
 If the user names a **rival** that isn't tracked, it must be added as a competitor first (see `competitor-analysis`).

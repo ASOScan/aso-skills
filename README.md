@@ -196,6 +196,10 @@ Full walkthrough: [`reference/onboarding.md`](reference/onboarding.md).
 - The Claude plugin never reads an API key. It uses only the connector.
 - Nothing else is sent anywhere. No package contains a credential.
 
+## What's new in 1.4.6
+
+- The Claude plugin copy of the skills no longer calls itself a skill pack or names bundle and package ids, for the same reason as in 1.4.4.
+
 ## What's new in 1.4.5
 
 - The Claude plugin copy of the skills says "connect" and "onboarding" where the root skills say "set up" and "setup", for the same reason as in 1.4.4.
