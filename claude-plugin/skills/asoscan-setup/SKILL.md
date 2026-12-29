@@ -1,16 +1,15 @@
 ---
 name: asoscan-setup
-description: ASO skill setup for ASOScan, the complete App Store Optimization platform for the App Store and Google Play. When the user wants to set up ASOScan, for example to connect the ASOScan plugin or connector in ChatGPT or Claude, get an API access key for a coding agent, set up webhooks (including Slack or Microsoft Teams alerts), or connect Google Play Console or App Store Connect. Also use when the user mentions "connect ASOScan", "connect my ASOScan account", "get my API key", "set up webhooks", "send alerts to Slack", "connect my Play Console", "connect my App Store account", or "how do I hook this up". Works with no account and no key.
+description: ASO skill for connecting ASOScan, the complete App Store Optimization platform for the App Store and Google Play. When the user wants to connect ASOScan, for example to connect the ASOScan plugin or connector in ChatGPT or Claude, get an API access key for a coding agent, add webhooks (including Slack or Microsoft Teams alerts), or connect Google Play Console or App Store Connect. Also use when the user mentions "connect ASOScan", "connect my ASOScan account", "get my API key", "add webhooks", "send alerts to Slack", "connect my Play Console", "connect my App Store account", or "how do I hook this up". Works with no account and no key.
 metadata:
-  version: 1.4.4
+  version: 1.4.5
 ---
 
-# ASOScan Setup & Connect
+# ASOScan Onboarding & Connect
 
-Guides the user through configuring ASOScan: getting an **API key**, setting up
+Guides the user through connecting ASOScan: getting an **API key**, adding
 **webhooks** (incl. Slack / Teams), and **connecting** their Play Console / App
-Store Connect accounts. **No API key needed to run this skill** — it's how they get
-set up.
+Store Connect accounts. **No API key needed to run this skill** — it's how they get connected.
 
 > ⚑ **Third-party UIs change — verify live, don't recite from memory.** For any
 > step that happens **outside** ASOScan (Slack, Microsoft Teams / Power Automate,
@@ -40,7 +39,7 @@ To disconnect an assistant later: ASOScan **Settings → Connected AI apps → D
 
 ## 1. API keys
 
-This plugin connects through the ASOScan sign-in above, so it never asks for an API key and never reads one from the computer. An API key is only for coding agents that use the skills without a connector. The repository README explains that setup: <https://github.com/ASOScan/aso-skills#set-up-an-api-key-coding-agents-without-the-connector>.
+This plugin connects through the ASOScan sign-in above, so it never asks for an API key and never reads one from the computer. An API key is only for coding agents that use the skills without a connector. The repository README explains that way: <https://github.com/ASOScan/aso-skills#set-up-an-api-key-coding-agents-without-the-connector>.
 
 ---
 
@@ -110,7 +109,7 @@ This skill does not cover ad accounts. Point the user to the ASOScan app.
 
 ## Related
 
-- **aso-fundamentals** — learn ASO while you get set up (no key needed).
+- **aso-fundamentals** — learn ASO while you get connected (no key needed).
 - The **data skills** — once the key is set: keyword-intelligence, keyword-opportunities,
   keyword-spy, competitor-analysis, review-insights, metadata-audit — your real numbers.
 
