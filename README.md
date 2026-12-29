@@ -196,6 +196,11 @@ Full walkthrough: [`reference/onboarding.md`](reference/onboarding.md).
 - The Claude plugin never reads an API key. It uses only the connector.
 - Nothing else is sent anywhere. No package contains a credential.
 
+## What's new in 1.4.5
+
+- The Claude plugin copy of the skills says "connect" and "onboarding" where the root skills say "set up" and "setup", for the same reason as in 1.4.4.
+- asoscan-router: a sentence that 1.4.1 split in two reads correctly again ("Call `list_my_apps` and match the user's app by name and store.").
+
 ## What's new in 1.4.4
 
 - The Claude plugin copy of the skills names app installs in other words ("users", "how many people get the app"), because Claude's directory check reads "install" and "download" as setup steps. The skills at the repository root are unchanged.

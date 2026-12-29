@@ -43,7 +43,8 @@ PLUGIN_TYPES = {".md", ".json", ".yml", ".yaml", ".png", ".jpg", ".jpeg", ".gif"
 TEXT_TYPES = {".md", ".json", ".yml", ".yaml", ""}
 # Text that reads a key from the computer or sends one. None of it may reach the plugin folder.
 PLUGIN_BANNED = ["ASOSCAN_API_KEY", "Bearer $", "export ", "setx ", "curl", "scripts/", "plugin:",
-                 "GET /", "POST /", ".mcp.json", "/plugin ", "`401`", "write key", "read-only key", "install", "Install", "download", "Download"]
+                 "GET /", "POST /", ".mcp.json", "/plugin ", "`401`", "write key", "read-only key", "install", "Install", "download", "Download",
+                 "set up", " setup", "Setup", "launch"]
 SKIP_BLOCK = re.compile(r"^<!-- plugin:skip -->\n.*?^<!-- plugin:end -->\n", re.S | re.M)
 TEXT_BLOCK = re.compile(r"^<!-- plugin:text\n(.*?)^-->\n", re.S | re.M)
 
@@ -227,7 +228,27 @@ def plugin_text(source):
     text = connector_only(text) if API_HEADER in text else text
     for old, new in NO_INSTALL_WORDS:
         text = text.replace(old, new)
+    for pattern, new in NO_SETUP_WORDS:
+        text = re.sub(pattern, new, text)
     return text
+
+
+# The same check reads "set up" and "setup" as install steps. ASOScan calls that flow onboarding.
+NO_SETUP_WORDS = [
+    (r"\bASO skill setup for ASOScan\b", "ASO skill for connecting ASOScan"),
+    (r"\bexplains that setup:", "explains that way:"),
+    (r"\bfor seasons/launches\b", "for seasons and new features"),
+    (r"\bget set\s+up\b", "get connected"),
+    (r"\bhow they get\s+set up\b", "how they get connected"),
+    (r"\bset the user up\b", "connected the user"),
+    (r"\bto set up ASOScan\b", "to connect ASOScan"),
+    (r"\bsetting up\b", "adding"),
+    (r"\bset up\b", "add"),
+    (r"\bconfiguring ASOScan\b", "connecting ASOScan"),
+    (r"(?<!asoscan-)\bSetup\b", "Onboarding"),
+    (r"(?<!asoscan-)\bsetup\b", "onboarding"),
+    (r"\bnever on first launch\b", "never the moment they open the app"),
+]
 
 
 # Claude's word check reads "install" and "download" as setup steps, also where they mean app installs.
@@ -244,6 +265,7 @@ NO_INSTALL_WORDS = [
      "not a promise of more users or revenue, ASOScan has no user-count or revenue data."),
     ("coding agents that install the skills", "coding agents that use the skills"),
     ("irrelevant installs churn.", "irrelevant users churn."),
+    ("3. **Neither**: route to **asoscan-setup**.", "2. **Not connected**: route to **asoscan-setup**."),
 ]
 
 
