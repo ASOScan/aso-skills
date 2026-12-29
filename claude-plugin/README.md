@@ -11,7 +11,7 @@ The ASO skill for Claude, from ASOScan, the complete App Store Optimization plat
 
 The plugin reads no key and no file from your computer. The first time a skill needs your data, Claude asks you to sign in to ASOScan (OAuth). You need an ASOScan account with your app added; new accounts start with a 7-day free trial. To disconnect, open Connected AI apps in your ASOScan account.
 
-A review reply goes to the store only after you approve the exact text, and only for an app connected to App Store Connect or Google Play Console. ASOScan does not publish listing text to the stores and has no download or revenue data.
+A review reply goes to the store only after you approve the exact text, and only for an app connected to App Store Connect or Google Play Console. ASOScan does not publish listing text to the stores and has no user-count or revenue data.
 
 ## AI models and ASOScan offers
 

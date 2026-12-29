@@ -43,7 +43,7 @@ PLUGIN_TYPES = {".md", ".json", ".yml", ".yaml", ".png", ".jpg", ".jpeg", ".gif"
 TEXT_TYPES = {".md", ".json", ".yml", ".yaml", ""}
 # Text that reads a key from the computer or sends one. None of it may reach the plugin folder.
 PLUGIN_BANNED = ["ASOSCAN_API_KEY", "Bearer $", "export ", "setx ", "curl", "scripts/", "plugin:",
-                 "GET /", "POST /", ".mcp.json", "/plugin ", "`401`", "write key", "read-only key", "install", "Install"]
+                 "GET /", "POST /", ".mcp.json", "/plugin ", "`401`", "write key", "read-only key", "install", "Install", "download", "Download"]
 SKIP_BLOCK = re.compile(r"^<!-- plugin:skip -->\n.*?^<!-- plugin:end -->\n", re.S | re.M)
 TEXT_BLOCK = re.compile(r"^<!-- plugin:text\n(.*?)^-->\n", re.S | re.M)
 
@@ -225,10 +225,26 @@ def plugin_text(source):
     text = SKIP_BLOCK.sub("", text)
     text = TEXT_BLOCK.sub(lambda m: m.group(1), text)
     text = connector_only(text) if API_HEADER in text else text
-    # Claude's word check reads "install" as a setup step, also where it means app installs.
-    for old, new in [("downloads/installs", "downloads"), ("downloads or installs", "downloads"), ("an install", "a download")]:
+    for old, new in NO_INSTALL_WORDS:
         text = text.replace(old, new)
-    return re.sub(r"\b([Ii])nstall(s|ed)?\b", lambda m: ("D" if m.group(1) == "I" else "d") + "ownload" + (m.group(2) or ""), text)
+    return text
+
+
+# Claude's word check reads "install" and "download" as setup steps, also where they mean app installs.
+NO_INSTALL_WORDS = [
+    ("- **User behavior** — downloads, **ratings and reviews**", "- **User behavior** — how many people get the app, **ratings and reviews**"),
+    ("converting\n  installs.", "converting\n  users."),
+    ("as your installs/ratings grow.", "as your user base and ratings grow."),
+    ("brings installs that churn", "brings users who churn"),
+    ("visuals get you installed.", "visuals win the user."),
+    ("ratings/reviews and installs influence ranking", "ratings/reviews and how many people get the app influence ranking"),
+    ("downloads/installs", "users"),
+    ("get more\ndownloads or installs,", "get more\nusers,"),
+    ("not an install or revenue promise, ASOScan has no install/revenue data.",
+     "not a promise of more users or revenue, ASOScan has no user-count or revenue data."),
+    ("coding agents that install the skills", "coding agents that use the skills"),
+    ("irrelevant installs churn.", "irrelevant users churn."),
+]
 
 
 API_HEADER = "| API call (key) |"
