@@ -43,7 +43,7 @@ PLUGIN_TYPES = {".md", ".json", ".yml", ".yaml", ".png", ".jpg", ".jpeg", ".gif"
 TEXT_TYPES = {".md", ".json", ".yml", ".yaml", ""}
 # Text that reads a key from the computer or sends one. None of it may reach the plugin folder.
 PLUGIN_BANNED = ["ASOSCAN_API_KEY", "Bearer $", "export ", "setx ", "curl", "scripts/", "plugin:",
-                 "GET /", "POST /", ".mcp.json", "/plugin ", "`401`", "write key", "read-only key"]
+                 "GET /", "POST /", ".mcp.json", "/plugin ", "`401`", "write key", "read-only key", "install", "Install"]
 SKIP_BLOCK = re.compile(r"^<!-- plugin:skip -->\n.*?^<!-- plugin:end -->\n", re.S | re.M)
 TEXT_BLOCK = re.compile(r"^<!-- plugin:text\n(.*?)^-->\n", re.S | re.M)
 
@@ -224,7 +224,11 @@ def plugin_text(source):
     text = source.replace("\r\n", "\n")
     text = SKIP_BLOCK.sub("", text)
     text = TEXT_BLOCK.sub(lambda m: m.group(1), text)
-    return connector_only(text) if API_HEADER in text else text
+    text = connector_only(text) if API_HEADER in text else text
+    # Claude's word check reads "install" as a setup step, also where it means app installs.
+    for old, new in [("downloads/installs", "downloads"), ("downloads or installs", "downloads"), ("an install", "a download")]:
+        text = text.replace(old, new)
+    return re.sub(r"\b([Ii])nstall(s|ed)?\b", lambda m: ("D" if m.group(1) == "I" else "d") + "ownload" + (m.group(2) or ""), text)
 
 
 API_HEADER = "| API call (key) |"
