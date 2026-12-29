@@ -44,7 +44,7 @@ TEXT_TYPES = {".md", ".json", ".yml", ".yaml", ""}
 # Text that reads a key from the computer or sends one. None of it may reach the plugin folder.
 PLUGIN_BANNED = ["ASOSCAN_API_KEY", "Bearer $", "export ", "setx ", "curl", "scripts/", "plugin:",
                  "GET /", "POST /", ".mcp.json", "/plugin ", "`401`", "write key", "read-only key", "install", "Install", "download", "Download",
-                 "set up", " setup", "Setup", "launch"]
+                 "set up", " setup", "Setup", "launch", " pack", "package", "bundle", "MCP server", "-byte"]
 SKIP_BLOCK = re.compile(r"^<!-- plugin:skip -->\n.*?^<!-- plugin:end -->\n", re.S | re.M)
 TEXT_BLOCK = re.compile(r"^<!-- plugin:text\n(.*?)^-->\n", re.S | re.M)
 
@@ -266,6 +266,14 @@ NO_INSTALL_WORDS = [
     ("coding agents that install the skills", "coding agents that use the skills"),
     ("irrelevant installs churn.", "irrelevant users churn."),
     ("3. **Neither**: route to **asoscan-setup**.", "2. **Not connected**: route to **asoscan-setup**."),
+    # "Skill pack", "package" and "bundle" read as something to install.
+    ("and this\nskills pack.", "and these\nskills."),
+    ("This is the ONE skill in the pack that works", "This is the ONE ASOScan skill that works"),
+    ("The entry point for the ASOScan skill pack.", "The entry point for the ASOScan skills."),
+    ("(or bundle/package id)", "(or its store id)"),
+    ("not a bundle/package id,", "not a bare store id,"),
+    ("the ASOScan MCP server (for example in Claude Code)", "the ASOScan connector (for example in Claude Code)"),
+    ("100-byte keyword field", "100-character keyword field"),
 ]
 
 
