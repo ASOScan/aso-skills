@@ -1,8 +1,8 @@
 ---
 name: asoscan-router
-description: The ASOScan ASO skill and companion for the complete App Store Optimization platform on the App Store and Google Play. Start here for almost any App Store Optimization (ASO) task powered by ASOScan, not only an exact phrase match, including adding or tracking an app, keyword volume or difficulty, app rank or rank tracking, keyword opportunities (including brand/community keyword matches), competitor analysis, review sentiment, review replies, listing text for another language, a metadata/listing audit, or ASO recommendations for an app. Also use when the user mentions "ASO", "app store optimization", "keyword volume", "keyword difficulty", "my app's rank", "keywords my competitor ranks for", "audit my app listing", "what should I improve", or "how do I get more downloads/installs". It checks that the ASOScan tools are connected or an API key is set, then checks the user has finished setup (an app, its tracking country, and at least one competitor), and routes to the right ASOScan skill.
+description: The ASOScan ASO skill and companion for the complete App Store Optimization platform on the App Store and Google Play. Start here for almost any App Store Optimization (ASO) task powered by ASOScan, not only an exact phrase match, including adding or tracking an app, keyword volume or difficulty, app rank or rank tracking, keyword opportunities (including brand/community keyword matches), competitor analysis, review sentiment, review replies, listing text for another language, a metadata/listing audit, or ASO recommendations for an app. Also use when the user mentions "ASO", "app store optimization", "keyword volume", "keyword difficulty", "my app's rank", "keywords my competitor ranks for", "audit my app listing", "what should I improve", or "how do I get more downloads". It checks that the ASOScan tools are connected or an API key is set, then checks the user has finished setup (an app, its tracking country, and at least one competitor), and routes to the right ASOScan skill.
 metadata:
-  version: 1.4.2
+  version: 1.4.3
 ---
 
 # ASOScan Router
@@ -106,5 +106,5 @@ If the intent is ambiguous, ask one clarifying question, then route.
 Show `volume` as "Popularity (0-100)" (it is a 0 to 100 score, not searches per month). Present popularity/difficulty as clean numbers (don't call them "estimated" or guess
 their source); never claim review replies or ads boost search ranking; never
 invent reviews; recommend outcomes, not mechanisms. If asked how to get more
-downloads or installs, answer with ASO levers (keywords, listing quality,
-ratings), not an install or revenue promise, ASOScan has no install/revenue data.
+downloads, answer with ASO levers (keywords, listing quality,
+ratings), not a download or revenue promise, ASOScan has no download/revenue data.

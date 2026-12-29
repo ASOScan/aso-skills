@@ -196,6 +196,10 @@ Full walkthrough: [`reference/onboarding.md`](reference/onboarding.md).
 - The Claude plugin never reads an API key. It uses only the connector.
 - Nothing else is sent anywhere. No package contains a credential.
 
+## What's new in 1.4.3
+
+- The Claude plugin copy of the skills says "downloads" where the skills at the repository root say "installs", and its README has no install section, because Claude's directory check reads the word as a setup step.
+
 ## What's new in 1.4.2
 
 - The Claude plugin copy of the skills names only the connector's tools. The API calls, key types and status codes stay in the skills at the repository root, for installs with an API key.

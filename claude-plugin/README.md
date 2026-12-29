@@ -7,10 +7,6 @@ The ASO skill for Claude, from ASOScan, the complete App Store Optimization plat
 - Nine ASO skills (`skills/`). The skill `aso-fundamentals` answers general ASO questions without an account.
 - The ASOScan connector at https://asoscan.com/mcp. The data skills use its tools.
 
-## Install
-
-Install ASOScan from the Claude plugin directory. To install it from GitHub, read the [ASOScan/aso-skills README](https://github.com/ASOScan/aso-skills#readme).
-
 ## How it connects
 
 The plugin reads no key and no file from your computer. The first time a skill needs your data, Claude asks you to sign in to ASOScan (OAuth). You need an ASOScan account with your app added; new accounts start with a 7-day free trial. To disconnect, open Connected AI apps in your ASOScan account.

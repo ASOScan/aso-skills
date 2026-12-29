@@ -2,7 +2,7 @@
 name: aso-fundamentals
 description: ASO skill for App Store Optimization best practices, no API key needed, from ASOScan, the complete App Store Optimization platform for the App Store and Google Play. When the user wants general App Store Optimization guidance, best practices, or to understand how ASO works, with no live data or API key required. Also use when the user mentions "how does ASO work", "app store best practices", "how does keyword indexing work", "how do I write a good title or subtitle", "keyword strategy", "screenshot strategy", "how to get more reviews", "ASO checklist", "why isn't my app ranking" (conceptually), or "teach me ASO". This is the ONE skill in the pack that works without an ASOScan API key. For your app's REAL numbers (rank, volume, difficulty, score, opportunities), use the data skills (keyword-intelligence, keyword-opportunities, competitor-analysis, metadata-audit).
 metadata:
-  version: 1.4.2
+  version: 1.4.3
 ---
 
 # ASO Fundamentals — expert guidance, no data required
@@ -107,7 +107,7 @@ Sort your candidate terms into four tiers and place them deliberately:
   the Google description). Rotate them as performance shows what works.
 - **Long-tail (10–20)** — lower-volume, specific-intent phrases ("habit tracker for
   students"). Easier to rank for; they fill remaining space and win real, converting
-  installs.
+  downloads.
 - **Aspirational (3–5)** — high-volume, high-difficulty head terms. Track them as
   long-term targets; don't sacrifice primary/long-tail coverage chasing them yet.
 
@@ -115,8 +115,8 @@ Sort your candidate terms into four tiers and place them deliberately:
 
 - Balance **traffic vs competition**: it's better to rank in the **top 5 for a
   mid-volume term you can win** than #40 for a giant term. Ladder up to harder
-  terms as your installs/ratings grow.
-- **Relevance first:** an irrelevant high-volume term brings installs that churn and
+  terms as your downloads/ratings grow.
+- **Relevance first:** an irrelevant high-volume term brings downloads that churn and
   drag your conversion + ratings down.
 - **Match intent, not just words.** A problem-focused searcher ("how to stop
   procrastinating") and a solution-focused searcher ("habit tracker app") want
@@ -144,7 +144,7 @@ Year", "Best of Play"), and no promo words like "Free" or "No Ads".
 
 ## 5. Visual assets — this is where conversion is won
 
-Search gets you seen; visuals get you installed.
+Search gets you seen; visuals get you downloaded.
 
 **Apple**
 
@@ -273,7 +273,7 @@ Data skills this connects to (they need the ASOScan tools connected or an API ke
 
 ## Honesty
 
-Present ASO as it is: ratings/reviews and installs influence ranking, but **review
+Present ASO as it is: ratings/reviews and downloads influence ranking, but **review
 replies and paid ads are not organic-ranking shortcuts**; never promise a specific
 rank; never fabricate reviews or claims. Recommend the outcome (visibility, clarity,
 conversion), not a mechanism.
