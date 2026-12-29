@@ -2,7 +2,7 @@
 name: asoscan-setup
 description: ASO skill setup for ASOScan, the complete App Store Optimization platform for the App Store and Google Play. When the user wants to set up ASOScan, for example to connect the ASOScan plugin or connector in ChatGPT or Claude, get an API access key for a coding agent, set up webhooks (including Slack or Microsoft Teams alerts), or connect Google Play Console or App Store Connect. Also use when the user mentions "connect ASOScan", "connect my ASOScan account", "get my API key", "set up webhooks", "send alerts to Slack", "connect my Play Console", "connect my App Store account", or "how do I hook this up". Works with no account and no key.
 metadata:
-  version: 1.4.3
+  version: 1.4.4
 ---
 
 # ASOScan Setup & Connect
@@ -40,7 +40,7 @@ To disconnect an assistant later: ASOScan **Settings → Connected AI apps → D
 
 ## 1. API keys
 
-This plugin connects through the ASOScan sign-in above, so it never asks for an API key and never reads one from the computer. An API key is only for coding agents that download the skills without a connector. The repository README explains that setup: <https://github.com/ASOScan/aso-skills#set-up-an-api-key-coding-agents-without-the-connector>.
+This plugin connects through the ASOScan sign-in above, so it never asks for an API key and never reads one from the computer. An API key is only for coding agents that use the skills without a connector. The repository README explains that setup: <https://github.com/ASOScan/aso-skills#set-up-an-api-key-coding-agents-without-the-connector>.
 
 ---
 
