@@ -1,0 +1,38 @@
+name: Mirror to GitLab
+
+# Copies main and every tag to https://gitlab.com/asoscan/aso-skills after each push.
+# Needs the repository secret GITLAB_TOKEN: a GitLab fine-grained token limited to
+# asoscan/aso-skills with only Code > Push. GitLab main is protected, so the push is a
+# normal fast-forward push, never --force.
+
+on:
+  push:
+    branches: [main]
+    tags: ['*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror-gitlab
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    if: github.repository == 'ASOScan/aso-skills'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Push main and tags to GitLab
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          git fetch --tags --force origin
+          # The token reaches git through a credential helper, never the command line.
+          git -c credential.helper= -c credential.helper='!f() { echo username=oauth2; echo "password=${GITLAB_TOKEN}"; }; f' \
+            push https://gitlab.com/asoscan/aso-skills.git \
+            refs/remotes/origin/main:refs/heads/main --tags
